@@ -1,0 +1,3 @@
+model,tn,fp,fn,tp
+Decision Tree,8893,44,1029,32
+Naive Bayes,8254,683,773,288

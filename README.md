@@ -1,45 +1,93 @@
 # Loan Default Predictive Analytics
 
-**Jiayi Chen · The University of Queensland · BISM7233 A2 · Individual academic project (2026)**
+**Jiayi Chen · University of Queensland · BISM7233 A2 · Individual academic project (2026)**
 
-This business analytics project combines Power BI exploratory analysis and RapidMiner supervised classification to investigate loan defaults and evaluate how class imbalance can affect model performance.
+A business analytics study combining **Power BI** exploratory dashboards and **RapidMiner** supervised classification to investigate loan default, and evaluate why minority-class recall matters more than accuracy alone.
 
-| Original data rows | Power BI dashboards | Cross-validation | Naive Bayes default recall |
-| ---: | ---: | ---: | ---: |
+| Original data rows | Dashboards | Cross-validation | Naive Bayes default recall |
+|---:|---:|---:|---:|
 | 14,999 | 2 | 10-fold | 27.14% |
 
-## Project approach
+![Model comparison calculated from original results](assets/model-comparison.png)
 
-CSV data → Power Query preparation → Power BI dashboards → RapidMiner feature selection → 10-fold cross-validation → comparative evaluation.
+## 1. Business problem and approach
+How can exploratory analytics and predictive models identify loan default patterns while avoiding misleading accuracy on imbalanced data?
 
-### Exploratory analysis in Power BI
+CSV → Power Query preparation → Power BI dashboards → RapidMiner label/filter/feature selection → 10-fold cross-validation → comparative evaluation.
 
-- Designed a customer-profile dashboard and a financial-risk dashboard.
-- Compared loan outcomes across customer segments, loan purposes, financial indicators and credit history.
-- Applied data preparation and categorical outcome mapping in Power Query.
-- The original dashboard reports a 10.6% default rate; group counts do not establish individual risk.
+**My contribution:** individually prepared the dataset, designed borrower-profile and financial-risk dashboards, configured Decision Tree and Naive Bayes models in RapidMiner, evaluated the confusion matrices and interpreted the trade-offs.
 
-### Predictive modelling in RapidMiner
+## 2. Power BI: exploratory analysis
 
-- Set the binary loan-default outcome as the target, filtered valid labels and excluded the customer identifier.
-- Used a shared prepared input to compare a gain-ratio Decision Tree and Naive Bayes with Laplace correction.
-- Evaluated both models with 10-fold cross-validation and classification performance metrics.
+### Customer profile
+![Original Power BI customer profile dashboard](assets/loan-profile.png)
 
-## Model results
+The submitted profile dashboard reports a 10.6% default rate. It compares outcome counts by gender, education, marital status and occupation. Counts reflect the size of each group and do not establish individual risk.
 
-| Model | Accuracy | Default recall | Default precision | Default F1 |
-| --- | ---: | ---: | ---: | ---: |
+### Financial risk
+![Original Power BI financial risk dashboard](assets/loan-risk.png)
+
+The second dashboard compares loan purpose, financial characteristics and credit history. I used cards and comparative charts to communicate the distributions. Both original pages are available in the private PBIX; a [layout extract](evidence/loan_powerbi_layout.json) provides machine-readable page/visual structure.
+
+## 3. RapidMiner: original modelling workflow
+
+![Original RapidMiner modelling process](assets/loan-workflow.png)
+
+- Retrieved the course data, set Loan_defaulted as the label, filtered valid outcomes and excluded Customer_id.
+- Used Multiply to compare Decision Tree and Naive Bayes on the same prepared input.
+- Each branch used 10-fold Cross Validation, Apply Model and Performance (Classification).
+- Original model settings: gain-ratio Decision Tree (depth 10) and Naive Bayes with Laplace correction.
+
+[Original editable RapidMiner RMP](source/loan_model.rmp) · [Extracted operator configuration](evidence/rapidminer_config.json)
+
+## 4. Model evaluation
+
+| Original model | Accuracy | Default recall | Default precision | Default F1 |
+|---|---:|---:|---:|---:|
 | Decision Tree | 89.27% | 3.02% | 42.11% | 5.63% |
 | Naive Bayes | 85.44% | 27.14% | 29.66% | 28.35% |
 
-Naive Bayes detected more defaults in the archived comparison (288 versus 32), at the cost of more false positives. The comparison illustrates why accuracy alone is insufficient on an imbalanced dataset. A majority-only baseline would be 89.39% accurate while detecting no defaults.
+**Insight:** a majority-only baseline reaches 89.39% accuracy but misses every default. Naive Bayes identifies 288 defaults in the original evaluation, versus 32 for the tree, while increasing false positives. Neither model is ready for real lending decisions. F1 and baseline are portfolio-added arithmetic checks; no models were retrained.
 
-## My contribution
+<details>
+<summary>Original Decision Tree confusion matrix — Figure 8</summary>
 
-I individually prepared the dataset, created the Power BI visualisations, built the RapidMiner classification workflow and interpreted the resulting performance measures. The supplementary portfolio verification recomputes metrics from archived confusion matrices rather than retraining the models.
+![Original Decision Tree performance](assets/decision-tree-performance.png)
 
-## Technical evidence and limitations
+</details>
 
-Tools: Power BI, Power Query, RapidMiner, Python (portfolio-added verification).
+<details>
+<summary>Original Naive Bayes confusion matrix — Figure 9</summary>
 
-Dashboard and model statistics are reported separately. This is an academic investigation, not a production credit decision system. Original row-level data and the embedded Power BI data model are not publicly distributed. Additional project artefacts are being prepared for this repository.
+![Original Naive Bayes performance](assets/naive-bayes-performance.png)
+
+</details>
+
+[Original matrix counts](evidence/confusion_matrices.csv) · [Recomputed metrics](evidence/verified_metrics.json) · [Model card](docs/MODEL_CARD.md)
+
+### Interactive evaluation demo
+
+Download and open [demo/index.html](demo/index.html) in a browser to explore the original aggregate confusion matrices and the majority-class baseline. This offline demonstration was added during portfolio preparation; it is not a live loan classifier.
+
+## 5. Technical evidence and reproduction
+
+| Artifact | Location |
+|---|---|
+| Original RapidMiner XML source | [loan_model.rmp](source/loan_model.rmp) |
+| Original Power BI report | Private source vault: loan_dashboard.pbix |
+| Original report and dataset | Private source vault (not committed) |
+| Recompute evaluation metrics (Python 3) | [verify_metrics.py](analysis/verify_metrics.py) |
+| CSV audit (Python 3) | [audit_dataset.py](analysis/audit_dataset.py) |
+| Native tool setup and limitations | [DATA_AND_REPRODUCTION.md](docs/DATA_AND_REPRODUCTION.md) |
+| File evidence index | [EVIDENCE.md](docs/EVIDENCE.md) |
+
+Run the numeric check:
+
+    python3 analysis/verify_metrics.py
+    python3 -m unittest discover -s tests -v
+
+With the private source vault next to the repository, optionally audit the original input:
+
+    python3 analysis/audit_dataset.py ../PRIVATE_SOURCE_FILES/loan_dataset_original.csv
+
+The Python checks are portfolio-added and were executed on the inputs. Dashboard and model statistics are reported separately; see the data notes for scope. Original model and dashboard software were not rerun. See [review checklist](docs/REVIEW.md) before sharing any case material. No production deployment, demonstrated commercial impact or open-source licence is claimed.

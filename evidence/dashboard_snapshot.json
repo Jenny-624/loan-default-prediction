@@ -1,0 +1,7 @@
+{
+  "source": "Original Power BI customer profile screenshot (submitted report page 2)",
+  "total_customers": 9930,
+  "defaulted_customers": 1055,
+  "default_rate_display_pct": 10.6,
+  "notes": "The CSV and RapidMiner have 9,998 eligible labeled records; exact Power BI filtering difference not established. Do not combine denominators."
+}

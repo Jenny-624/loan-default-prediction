@@ -1,0 +1,3 @@
+model,accuracy_pct,default_recall_pct,classification_error_pct
+Decision Tree,89.27,3.02,10.73
+Naive Bayes,85.44,27.14,14.56

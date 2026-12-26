@@ -1,0 +1,31 @@
+{
+  "source": "Power BI Report/Layout; presentation metadata only, no dataset",
+  "pages": [
+    {
+      "page": "Customer Profile Analysis",
+      "visual_count": 7,
+      "visual_types": [
+        "card",
+        "card",
+        "card",
+        "clusteredColumnChart",
+        "clusteredBarChart",
+        "clusteredBarChart",
+        "clusteredBarChart"
+      ]
+    },
+    {
+      "page": "Financial Risk Analysis",
+      "visual_count": 7,
+      "visual_types": [
+        "card",
+        "card",
+        "card",
+        "clusteredBarChart",
+        "clusteredBarChart",
+        "clusteredColumnChart",
+        "clusteredColumnChart"
+      ]
+    }
+  ]
+}
